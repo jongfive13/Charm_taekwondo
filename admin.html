@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>참태권도 관리자</title><style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Noto Sans KR",sans-serif;background:#0b1c38;color:#fff;padding:24px 18px;line-height:1.6}
+main{max-width:560px;margin:0 auto}h1{font-size:28px}label{display:block;margin:18px 0 6px;font-weight:700}
+input,textarea{width:100%;padding:13px;border-radius:12px;border:0;font-size:16px}
+button{width:100%;padding:15px;border:0;border-radius:999px;background:#e63329;color:#fff;font-size:17px;font-weight:900;margin-top:22px}
+.note{opacity:.8;font-size:14px}#msg{margin-top:16px;font-weight:700}</style></head><body><main>
+<h1>참태권도 관리자</h1>
+<p class="note">처음 한 번만 깃허브 열쇠(토큰)를 넣어 주세요. 이 기기에만 저장돼요.</p>
+<label>깃허브 토큰<input id="token" type="password" placeholder="github_pat_..."></label>
+<label>큰 제목 (줄바꿈은 &lt;br&gt;)<textarea id="hero_title" rows="2"></textarea></label>
+<label>소개 문구<input id="hero_sub"></label>
+<label>사진 추가<input id="photo" type="file" accept="image/*"></label>
+<button id="save">저장하기</button><p id="msg"></p></main>
+<script>
+const REPO='jongfive13/Charm_taekwondo',API='https://api.github.com/repos/'+REPO+'/contents/';
+const $=id=>document.getElementById(id);
+$('token').value=localStorage.getItem('gh_token')||'';
+let content={hero_title:'',hero_sub:'',photos:[]},sha=null;
+async function load(){const r=await fetch('content.json?t='+Date.now());if(r.ok)content=await r.json();
+ $('hero_title').value=content.hero_title||'한국체대<br>참태권도';$('hero_sub').value=content.hero_sub||'아이들의 꿈과 희망을 응원합니다';}
+load();
+function headers(){return{Authorization:'Bearer '+$('token').value.trim(),Accept:'application/vnd.github+json'}}
+async function put(path,base64,message){let s=null;const g=await fetch(API+path,{headers:headers()});if(g.ok)s=(await g.json()).sha;
+ const r=await fetch(API+path,{method:'PUT',headers:headers(),body:JSON.stringify({message,content:base64,sha:s||undefined})});
+ if(!r.ok)throw new Error(path+' 저장 실패 ('+r.status+')');}
+$('save').onclick=async()=>{const msg=$('msg');msg.textContent='저장 중...';
+ try{localStorage.setItem('gh_token',$('token').value.trim());
+  content.hero_title=$('hero_title').value;content.hero_sub=$('hero_sub').value;content.photos=content.photos||[];
+  const f=$('photo').files[0];
+  if(f){const buf=await f.arrayBuffer();let bin='';new Uint8Array(buf).forEach(b=>bin+=String.fromCharCode(b));
+   const name='images/'+Date.now()+'.jpg';await put(name,btoa(bin),'사진 추가');content.photos.push(name);}
+  const json=btoa(unescape(encodeURIComponent(JSON.stringify(content))));
+  await put('content.json',json,'관리자 페이지에서 수정');
+  msg.textContent='저장됐어요. 1분쯤 뒤 페이지에 반영돼요.';
+ }catch(e){msg.textContent='실패했어요: '+e.message+' 토큰을 확인해 주세요.';}};
+</script></body></html>
