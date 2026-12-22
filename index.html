@@ -61,7 +61,7 @@ footer{background:#0b1c38;color:#fff;text-align:center;padding:32px 20px}footer 
 <p><a href="https://www.instagram.com/team_charm_taekwondo">선수단 @team_charm_taekwondo</a></p><p>한국체대 참태권도</p></footer>
 <div class="bottom"><a class="call" href="tel:0326689294">전화 상담</a><a class="apply" href="#apply">무료 체험 신청</a></div>
 <script>
-document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{document.getElementById('dept').value=c.dataset.dept;document.getElementById('apply').scrollIntoView({behavior:'smooth'});});
+document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{document.getElementById('apply').scrollIntoView({behavior:'smooth'});});
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const d=new FormData(e.target);
 const t='[무료 체험수업 신청]\n이름: '+d.get('name')+'\n연락처: '+d.get('phone')+'\n희망 부서: '+d.get('dept')+'\n희망 날짜: '+d.get('date')+'\n문의: '+d.get('msg');
 const s=document.getElementById('summary');s.style.display='block';
